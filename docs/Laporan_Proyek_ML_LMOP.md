@@ -408,10 +408,10 @@ Untuk mengendalikan *overfitting* yang muncul pada model awal (*train accuracy* 
 
 #### 6.3.1 Deskripsi Model  **[M]**
 
-**Nama Model:** [Nama arsitektur, misal: CNN / LSTM / MLP]
+**Nama Model:** MLP (Multilayer Perceptron)
 
 ** (Centang) Jenis Deep Learning: **
-- [ ] Multilayer Perceptron (MLP) - untuk tabular
+- [X] Multilayer Perceptron (MLP) - untuk tabular
 - [ ] Convolutional Neural Network (CNN) - untuk image
 - [ ] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
 - [ ] Transfer Learning - untuk image
@@ -420,16 +420,25 @@ Untuk mengendalikan *overfitting* yang muncul pada model awal (*train accuracy* 
 - [ ] Neural Collaborative Filtering - untuk recommender
 
 **Alasan Pemilihan:**  
-[Mengapa arsitektur ini cocok untuk dataset Anda?]
+data bentuknya tabel terstruktur (10.000 baris, 13 kolom fitur input numerik dan kategorikal,seperti rainfall (mm), Elevation (m),land cover, soil type) untuk prediksi label biner Flood Occurred,MLP cocok buat baca hubungan rumit antar-kolom tabel.
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias  **[M]**
 
-**Inductive bias arsitektur:** [misal: CNN → lokalitas & translation invariance; LSTM → ketergantungan sekuensial; MLP → tanpa asumsi struktur]  
-**Hypothesis space:** [kapasitas model: jumlah layer, unit, parameter]
+**Inductive bias arsitektur:** MLP → nggak maksa anggapan bentuk gambar atau urutan waktu, jadi fokus belajar pola antar-kolom tabel.  
+**Hypothesis space:** 3 hidden layer (128 → 64 → 32 unit, ReLU) + output 1 unit (sigmoid), udah lewat syarat ≥ 2 hidden layer; jumlah total parameter cek langsung di model.summary().
 
 **Deskripsi Layer:**
 
-[Jelaskan arsitektur secara detail atau buat tabel]
+-dense → 128 unit (2,816 param)
+
+-dense_1 → 64 unit (8,256 param)
+
+-dense_2 → 32 unit (2,080 param)
+
+-dense_3 → 1 unit (33 param)
+
+-Totalnya 13,185 parameter
+
 
 **Contoh:**
 ```
@@ -449,9 +458,10 @@ Trainable parameters: [jumlah]
 
 #### 6.3.3 Input & Preprocessing Khusus  **[M]**
 
-**Input shape:** [Sebutkan dimensi input]  
+**Input shape:** (21,) per baris data setelah encoding (mengikuti jumlah kolom hasil preprocessing di train set).
 **Preprocessing khusus untuk DL:**
-- [Sebutkan preprocessing khusus seperti normalisasi, augmentasi, dll.]
+- Normalisasi & encoding: Angka disamakan skalanya (StandardScaler) dan kolom teks diubah jadi biner (OneHotEncoder), di-fit cuma di data train biar nggak bocor ke val/test.
+- Augmentasi: Nggak dipakai—data tabel diacak/diubah malah bikin kombinasi angka (kayak curah hujan vs elevasi) nggak masuk akal.
 
 #### 6.3.4 Optimization: Konfigurasi Training  **[O]**
 
@@ -477,32 +487,39 @@ Trainable parameters: [jumlah]
 
 #### 6.3.5 Implementasi (Ringkas)  **[M + O]**
 
-**Framework:** TensorFlow/Keras / PyTorch
+**Framework:** TensorFlow
 ```python
-# Contoh kode TensorFlow/Keras
 import tensorflow as tf
 from tensorflow import keras
+from tensorflow.keras import layers
 
-model_dl = keras.Sequential([
-    keras.layers.Dense(128, activation='relu', input_shape=(input_dim,)),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(num_classes, activation='softmax')
-])
+tf.keras.utils.set_random_seed(42)
 
-model_dl.compile(
-    optimizer='adam',
-    loss='categorical_crossentropy',
-    metrics=['accuracy']
+model = keras.Sequential(
+    [
+        layers.Input(shape=(X_train_proc.shape[1],)),
+        layers.Dense(128, activation="relu"),
+        layers.Dense(64, activation="relu"),
+        layers.Dense(32, activation="relu"),
+        layers.Dense(1, activation="sigmoid"),
+    ]
 )
 
-history = model_dl.fit(
-    X_train, y_train,
-    validation_split=0.2,
-    epochs=50,
-    batch_size=32,
-    callbacks=[early_stopping]
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+    loss="binary_crossentropy",
+    metrics=["accuracy"],
+)
+
+model.summary() 
+
+history = model.fit(
+    X_train_proc,
+    y_train,
+    validation_data=(X_val_proc, y_val),
+    epochs=5,
+    batch_size=64,
+    verbose=1,
 )
 ```
 
