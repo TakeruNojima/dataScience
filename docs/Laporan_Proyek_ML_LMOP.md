@@ -408,7 +408,7 @@ y_val_prob_rf = model_advanced.predict_proba(X_val)[:, 1]
 
 #### 6.3.1 Deskripsi Model  **[M]**
 
-**Nama Model:** [Nama arsitektur, misal: CNN / LSTM / MLP]
+**Nama Model:** MLP (Multilayer Perceptron)
 
 ** (Centang) Jenis Deep Learning: **
 - [X] Multilayer Perceptron (MLP) - untuk tabular
@@ -429,7 +429,16 @@ data bentuknya tabel terstruktur (10.000 baris, 13 kolom fitur input numerik dan
 
 **Deskripsi Layer:**
 
-[Jelaskan arsitektur secara detail atau buat tabel]
+-dense → 128 unit (2,816 param)
+
+-dense_1 → 64 unit (8,256 param)
+
+-dense_2 → 32 unit (2,080 param)
+
+-dense_3 → 1 unit (33 param)
+
+-Totalnya 13,185 parameter
+
 
 **Contoh:**
 ```
@@ -449,7 +458,7 @@ Trainable parameters: [jumlah]
 
 #### 6.3.3 Input & Preprocessing Khusus  **[M]**
 
-**Input shape:** (jumlah_kolom_fitur_setelah_encode,) per baris data (otomatis ikut setelah encode).
+**Input shape:** (21,) per baris data setelah encoding (mengikuti jumlah kolom hasil preprocessing di train set).
 **Preprocessing khusus untuk DL:**
 - Normalisasi & encoding: Angka disamakan skalanya (StandardScaler) dan kolom teks diubah jadi biner (OneHotEncoder), di-fit cuma di data train biar nggak bocor ke val/test.
 - Augmentasi: Nggak dipakai—data tabel diacak/diubah malah bikin kombinasi angka (kayak curah hujan vs elevasi) nggak masuk akal.
@@ -502,7 +511,7 @@ model.compile(
     metrics=["accuracy"],
 )
 
-model.summary()  # pastikan output & total parameter kesimpan
+model.summary() 
 
 history = model.fit(
     X_train_proc,
