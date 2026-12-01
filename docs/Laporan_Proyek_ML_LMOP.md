@@ -381,22 +381,22 @@ y_val_prob_rf = model_advanced.predict_proba(X_val)[:, 1]
 
 **Parameter yang digunakan:**
 ```
-[Tuliskan parameter penting, contoh:]
 - n_estimators: 100
-- max_depth: 10
-- learning_rate: 0.1
-- min_samples_split: 2
+- max_depth: 12
+- min_samples_split: 20
+- min_samples_leaf: 2
+- max_features: 'sqrt'
 ```
 
 **Hyperparameter Tuning (WAJIB minimal 1 metode sederhana):**
-- Metode: [Grid Search / Random Search / Bayesian Optimization]
-- Search space: [rentang parameter yang dicoba]
-- Skema validasi: [k-fold CV / validation set]
-- Best parameters: [...]
-- Skor validasi sebelum vs sesudah tuning: [...]
+- Metode: Random Search (`RandomizedSearchCV` dengan `n_iter=25`)
+- Search space: `n_estimators` $\in \{100, 200, 300\}$, `max_depth` $\in \{3, 5, 8, 12, \text{None}\}$, `min_samples_split` $\in \{2, 5, 10, 20\}$, `min_samples_leaf` $\in \{1, 2, 5, 10\}$, `max_features` $\in \{\text{'sqrt'}, \text{'log2'}, 0.5\}$
+- Skema validasi: 5-fold CV (`StratifiedKFold(n_splits=5)`) pada data latih ($N = 7.000$)
+- Best parameters: `{'n_estimators': 100, 'max_depth': 12, 'min_samples_split': 20, 'min_samples_leaf': 2, 'max_features': 'sqrt'}`
+- Skor validasi sebelum vs sesudah tuning: Accuracy meningkat dari `0.4993` menjadi `0.5160`, F1-Score meningkat dari `0.5036` menjadi `0.5474`, dan ROC-AUC meningkat dari `0.5073` menjadi `0.5149`
 
 #### 6.2.5 Kontrol Overfitting  **[O]**
-[Jelaskan regularisasi/pembatasan kompleksitas yang dipakai, misal: max_depth, min_samples_leaf, early stopping pada boosting]
+Untuk mengendalikan *overfitting* yang muncul pada model awal (*train accuracy* `1.0000` vs *validation accuracy* `0.4993`), diterapkan pembatasan kompleksitas pohon (*pre-pruning*) melalui pengaturan `max_depth=12`, peningkatan syarat pemecahan cabang `min_samples_split=20`, penetapan batas minimum sampel pada daun `min_samples_leaf=2`, serta pembatasan jumlah fitur kandidat pada setiap percabangan menggunakan `max_features='sqrt'`. Langkah regularisasi struktural ini menurunkan *train accuracy* menjadi `0.9089` sekaligus menaikkan *validation accuracy* menjadi `0.5160`.
 
 #### 6.2.6 Hasil Model  **[O → P]**
 
