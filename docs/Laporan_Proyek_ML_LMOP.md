@@ -471,23 +471,26 @@ Trainable parameters: [jumlah]
 
 **Training Configuration:**
 ```
-- Optimizer: Adam / SGD / RMSprop
-- Learning rate: [nilai]
-- Loss function: [categorical_crossentropy / mse / binary_crossentropy / etc.]
-- Metrics: [accuracy / mae / etc.]
-- Batch size: [nilai]
-- Epochs: [nilai]
-- Validation split: [nilai] atau menggunakan validation set terpisah
-- Callbacks: [EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, etc.]
-- Regularisasi: [Dropout / L2 / BatchNorm / augmentasi]
+- Optimizer: Adam 
+- Learning rate: `0.0003` (`3e-4`) dengan penjadwalan dinamis `ReduceLROnPlateau` (`factor=0.5`, `patience=5`, `min_lr=1e-6`)
+- Loss function: `binary_crossentropy`
+- Metrics: `accuracy` dan `AUC` (`ROC-AUC`)
+- Batch size: `32`
+- Epochs: `30` (berhenti otomatis pada epoch ke-19 karena `EarlyStopping`)
+- Validation split: Menggunakan validation set terpisah hasil stratified split (20% dari data latih penuh)
+- Callbacks: `ModelCheckpoint` (menyimpan bobot terbaik berdasarkan `val_loss`), `EarlyStopping` (`patience=12`, `restore_best_weights=True`), dan `ReduceLROnPlateau`
+- Regularisasi: `Dropout(0.3)` setelah layer `Dense(128)` dan `Dense(64)`, serta regularisasi bobot `L2(1e-4)` pada ketiga *hidden layer*
 ```
 
 **Eksperimen optimasi (minimal 2 konfigurasi dibandingkan):**
 
-| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
+| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val ACC |
 |------------|---------------|------------|--------------|----------|------------|
-| Exp-1 | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Exp-2 | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Exp-1 | 0.0010 | 64 | Tanpa Dropout & L2 | 0.6945 | 0.4988 |
+| Exp-2 | 0.0005 | 64 | Dropout 0.3 | 0.6939 | 0.5094 |
+| Exp-3 | 0.0003 | 32 | Dropout 0.3 + L2 (1e-4) | 0.7085 | 0.5156 |
+
+Alasan Pemilihan Konfigurasi Final: Exp-3 dipilih sebagai model final karena memberikan Val ACC tertinggi (0.5156) serta mampu menahan laju overfitting paling lama hingga epoch ke-7 dibanding Exp-1 dan Exp-2.
 
 #### 6.3.5 Implementasi (Ringkas)  **[M + O]**
 
@@ -495,63 +498,96 @@ Trainable parameters: [jumlah]
 ```python
 import tensorflow as tf
 from tensorflow import keras
-from tensorflow.keras import layers
+from tensorflow.keras import layers, regularizers
 
-tf.keras.utils.set_random_seed(42)
+def build_mlp(input_dim, learning_rate=3e-4, dropout_rate=0.3, l2_reg=1e-4):
+    tf.keras.utils.set_random_seed(42)
+    reg = regularizers.l2(l2_reg) if l2_reg > 0 else None
 
-model = keras.Sequential(
-    [
-        layers.Input(shape=(X_train_proc.shape[1],)),
-        layers.Dense(128, activation="relu"),
-        layers.Dense(64, activation="relu"),
-        layers.Dense(32, activation="relu"),
+    model = keras.Sequential([
+        layers.Input(shape=(input_dim,)),
+        layers.Dense(128, activation="relu", kernel_regularizer=reg),
+        layers.Dropout(dropout_rate),
+        layers.Dense(64, activation="relu", kernel_regularizer=reg),
+        layers.Dropout(dropout_rate),
+        layers.Dense(32, activation="relu", kernel_regularizer=reg),
         layers.Dense(1, activation="sigmoid"),
-    ]
-)
+    ])
 
-model.compile(
-    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-    loss="binary_crossentropy",
-    metrics=["accuracy"],
-)
+    model.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=learning_rate),
+        loss="binary_crossentropy",
+        metrics=["accuracy", keras.metrics.AUC(name="auc")]
+    )
+    return model
 
-model.summary() 
+callbacks = [
+    keras.callbacks.ModelCheckpoint("best_flood_mlp_model.keras", monitor="val_loss", save_best_only=True),
+    keras.callbacks.EarlyStopping(monitor="val_loss", patience=12, restore_best_weights=True),
+    keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=5, min_lr=1e-6),
+]
 
-history = model.fit(
-    X_train_proc,
-    y_train,
+final_model = build_mlp(input_dim=X_train_proc.shape[1])
+final_history = final_model.fit(
+    X_train_proc, y_train,
     validation_data=(X_val_proc, y_val),
-    epochs=5,
-    batch_size=64,
-    verbose=1,
+    epochs=30,
+    batch_size=32,
+    callbacks=callbacks,
+    verbose=1
 )
 ```
 
 #### 6.3.6 Training Process & Diagnosis Optimasi  **[O]**
 
 **Training Time:**  
-[Sebutkan waktu training total, misal: 15 menit]
+Sekitar 9–10 detik total untuk 19 epoch (rata-rata ~0,5 detik per epoch).
 
 **Computational Resource:**  
-[CPU / GPU, platform: Local / Google Colab / Kaggle]
+Google Colab (CPU Runtime)
 
 **Training History Visualization:**
 
-[Insert plot loss dan accuracy/metric per epoch]
+<img width="1350" height="487" alt="image" src="https://github.com/user-attachments/assets/ab7e45d9-7f3c-4e98-8149-199f78e8f22a" />
 
-**Contoh visualisasi yang WAJIB:**
-1. **Training & Validation Loss** per epoch
-2. **Training & Validation Accuracy/Metric** per epoch
 
 **Analisis Training:**
-- Apakah model mengalami overfitting? [Ya/Tidak, jelaskan]
-- Apakah model sudah converge? [Ya/Tidak, jelaskan]
-- Apakah perlu lebih banyak epoch? [Ya/Tidak, jelaskan]
-- Apakah learning rate sesuai (loss stabil/osilasi/lambat)? [Jelaskan]
+- Apakah model mengalami overfitting? Ya, mulai terlihat setelah epoch ke-7 karena *Training Loss* terus turun hingga `0.697`, sedangkan *Validation Loss* stagnan di kisaran `0.709–0.710`.
+- Apakah model sudah converge? Ya, kurva *validation loss* sudah melandai (*plateau*) sejak epoch ke-7 sehingga *EarlyStopping* menghentikan pelatihan pada epoch ke-19.
+- Apakah perlu lebih banyak epoch? Tidak, penambahan *epoch* hanya akan memperlebar jarak (*gap*) *overfitting* tanpa meningkatkan performa validasi.
+- Apakah learning rate sesuai (loss stabil)? Ya, `LR = 3e-4` menghasilkan penurunan *loss* yang stabil tanpa lonjakan ekstrem, meskipun akurasi validasi tertahan di `~51,5%` karena lemahnya korelasi antarfitur pada dataset.
 
 #### 6.3.7 Model Summary
 ```
-[Paste model.summary() output atau rangkuman arsitektur]
+=== MODEL SUMMARY (BAB 6.3.7) ===
+
+Model: "sequential_3"
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_12 (Dense)                │ (None, 128)            │         2,816 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_6 (Dropout)             │ (None, 128)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_13 (Dense)                │ (None, 64)             │         8,256 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_7 (Dropout)             │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_14 (Dense)                │ (None, 32)             │         2,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_15 (Dense)                │ (None, 1)              │            33 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+
+ Total params: 39,557 (154.52 KB)
+
+ Trainable params: 13,185 (51.50 KB)
+
+ Non-trainable params: 0 (0.00 B)
+
+ Optimizer params: 26,372 (103.02 KB)
+
+
 ```
 
 ---
