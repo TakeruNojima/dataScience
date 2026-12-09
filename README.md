@@ -157,7 +157,7 @@ Simpan gambar perbandingan hasil evaluasi dengan nama
 `model_comparison.png`, lalu letakkan di folder yang sama dengan README
 agar gambar berikut tampil di GitHub.
 
-![Model Performance Comparison](model_comparison.png)
+![Model Performance Comparison](/docs/model_comparison.png)
 
 ### Confusion Matrix MLP
 
