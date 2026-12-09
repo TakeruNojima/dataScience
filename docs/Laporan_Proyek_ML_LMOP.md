@@ -2,7 +2,7 @@
 **Judul Proyek: Prediksi Tingkat Risiko Banjir Berdasarkan Curah Hujan dan Ketinggian Wilayah Menggunakan Pendekatan Machine Learning dan Deep Learning**  
 
 
-**Nama Mahasiswa:** [Takeru Putra Nojima - Satrio yunan wicaksono]  
+**Nama Mahasiswa:** [Takeru Putra Nojima - Satriyo Wicaksono Yunan M]  
 **NIM:** [244311029 - 244311027]  
 **Program Studi:** Teknologi Rekayasa Perangkat Lunak  
 **Mata Kuliah:** Data Science  
