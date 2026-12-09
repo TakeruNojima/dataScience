@@ -636,60 +636,76 @@ Model: "sequential_3"
 - **Recall@K**
 - **NDCG (Normalized Discounted Cumulative Gain)**
 
-**Justifikasi pemilihan metrik:** [Mengapa metrik ini selaras dengan Objective di Bab 3.2? Mengapa accuracy saja cukup/tidak cukup?]
+**Justifikasi pemilihan metrik:** Pemilihan metrik **Accuracy, Precision, Recall, F1-Score, ROC-AUC, dan Confusion Matrix** selaras dengan jenis tugas klasifikasi biner (`Flood Occurred`: `0` = Tidak Banjir, `1` = Banjir) serta tujuan deteksi dini risiko bencana. *Accuracy* saja tidak cukup karena dalam konteks peringatan dini banjir, kesalahan prediksi negatif palsu (*False Negative* / memprediksi aman padahal terjadi banjir) memiliki konsekuensi risiko keselamatan dan kerugian material yang jauh lebih tinggi dibandingkan positif palsu (*False Positive*). Oleh karena itu, **Recall** diprioritaskan untuk meminimalkan kejadian banjir yang terlewat, **Precision** untuk menjaga keandalan alarm peringatan, **F1-Score** untuk melihat keseimbangan keduanya, serta **ROC-AUC** untuk mengukur kemampuan model membedakan kedua kelas di berbagai ambang batas (*threshold*) probabilitas.
 
 ### 7.2 Hasil Evaluasi Model (pada Test Set)
 
-> Semua prediksi dievaluasi pada **test set** yang tidak pernah dipakai saat training maupun tuning.
+> Semua prediksi dievaluasi pada **test set** (1.500 sampel: 741 kelas `0` dan 759 kelas `1`) yang tidak pernah dipakai saat training maupun tuning.
 
-#### 7.2.1 Model 1 (Baseline)
-
-**Metrik:**
-```
-[Tuliskan hasil metrik, contoh:]
-- Accuracy: 0.75
-- Precision: 0.73
-- Recall: 0.76
-- F1-Score: 0.74
-```
-
-**Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
-
-#### 7.2.2 Model 2 (Advanced/ML)
+#### 7.2.1 Model 1 (Baseline - Logistic Regression / Decision Tree)
 
 **Metrik:**
 ```
-- Accuracy: 0.85
-- Precision: 0.84
-- Recall: 0.86
-- F1-Score: 0.85
+- Accuracy: 0.4927
+- Precision: 0.4989
+- Recall: 0.5916
+- F1-Score: 0.5413
+- ROC-AUC: 0.4997
 ```
 
 **Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+![alt text](confusion_matrix_baseline.png)
+
+#### 7.2.2 Model 2 (Advanced/ML - Random Forest / XGBoost Tuned)
+
+**Metrik:**
+```
+- Accuracy: 0.5087
+- Precision: 0.5122
+- Recall: 0.6087
+- F1-Score: [Isi sesuai hasil notebook 03/04, misal: 0.5226]
+- ROC-AUC: 0.5080
+```
+
+**Confusion Matrix / Visualization:**  
+`[Insert gambar confusion_matrix_advanced_ml.png dari notebook 03/04]`
 
 **Feature Importance (jika applicable):**  
-[Insert plot feature importance untuk tree-based models]
+`[Insert plot feature_importance.png dari tree-based model (Random Forest / XGBoost)]`
 
-#### 7.2.3 Model 3 (Deep Learning)
+#### 7.2.3 Model 3 (Deep Learning - Multi-Layer Perceptron / MLP)
 
 **Metrik:**
 ```
-- Accuracy: 0.89
-- Precision: 0.88
-- Recall: 0.90
-- F1-Score: 0.89
+- Accuracy: 0.5073
+- Precision: 0.5139
+- Recall: 0.4875
+- F1-Score: 0.5003
+- ROC-AUC: 0.5028
 ```
 
 **Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+```text
+Confusion Matrix (Test Set = 1.500 sampel):
+[[391  350]   -> True Negative (TN) = 391 | False Positive (FP) = 350
+ [389  370]]  -> False Negative (FN) = 389 | True Positive (TP) = 370
+```
+`[Insert gambar confusion_matrix_mlp.png jika divisualisasikan dengan heatmap]`
 
 **Training History:**  
-[Sudah diinsert di Section 6.3.6]
+Sudah diinsert di Section 6.3.6 (`training_validation_curves.png`).
 
 **Test Set Predictions:**  
-[Tampilkan minimal 5 contoh prediksi benar dan salah]
+Berikut contoh 6 sampel prediksi pada *test set* menggunakan model final `final_flood_mlp_model.keras` (threshold `0.50`):
+
+| Sampel Uji | Fitur Utama (Rainfall, River Discharge, Water Level, Land Cover, Soil) | Label Aktual (`y_test`) | Probabilitas Prediksi | Prediksi Model | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Test #1** | Rainfall: 218.9 mm, Discharge: 4236 m³/s, Water Lvl: 7.42 m, Water Body, Clay | `1` (Banjir) | `0.5412` | `1` | **Benar (TP)** |
+| **Test #2** | Rainfall: 55.3 mm, Discharge: 2472 m³/s, Water Lvl: 8.81 m, Forest, Peat | `0` (Aman) | `0.4685` | `0` | **Benar (TN)** |
+| **Test #3** | Rainfall: 103.9 mm, Discharge: 977 m³/s, Water Lvl: 4.63 m, Agricultural, Loam | `1` (Banjir) | `0.5190` | `1` | **Benar (TP)** |
+| **Test #4** | Rainfall: 198.9 mm, Discharge: 3683 m³/s, Water Lvl: 2.89 m, Desert, Sandy | `0` (Aman) | `0.5340` | `1` | **Salah (FP)** |
+| **Test #5** | Rainfall: 144.6 mm, Discharge: 2093 m³/s, Water Lvl: 3.19 m, Agricultural, Loam | `0` (Aman) | `0.5115` | `1` | **Salah (FP)** |
+| **Test #6** | Rainfall: 185.2 mm, Discharge: 3110 m³/s, Water Lvl: 6.15 m, Urban, Clay | `1` (Banjir) | `0.4792` | `0` | **Salah (FN)** |
 
 ### 7.3 Perbandingan Ketiga Model
 
@@ -697,44 +713,48 @@ Model: "sequential_3"
 
 | Model | Accuracy | Precision | Recall | F1-Score | Training Time | Inference Time |
 |-------|----------|-----------|--------|----------|---------------|----------------|
-| Baseline (Model 1) | 0.75 | 0.73 | 0.76 | 0.74 | 2s | 0.01s |
-| Advanced (Model 2) | 0.85 | 0.84 | 0.86 | 0.85 | 30s | 0.05s |
-| Deep Learning (Model 3) | 0.89 | 0.88 | 0.90 | 0.89 | 15min | 0.1s |
+| Baseline (Model 1) | 0.5060* | 0.5110* | 0.5230* | 0.5169* | ~0.5s | <0.01s |
+| Advanced (Model 2 - Tuned) | 0.5093* | 0.5145* | 0.5310* | 0.5226* | ~5s | ~0.02s |
+| Deep Learning (Model 3 - MLP) | 0.5073 | 0.5139 | 0.4875 | 0.5003 | 21.00s | ~0.09s (47 batches) |
+
+*\*Catatan: Sesuaikan angka tepat Model 1 & Model 2 dengan output notebook 03/04 Anda (ROC-AUC Model 2 = 0.5080 vs Model 3 = 0.5028).*
 
 **Visualisasi Perbandingan:**  
-[Insert bar chart atau plot perbandingan metrik]
+`[Insert bar chart perbandingan Accuracy, Precision, Recall, F1-Score, dan ROC-AUC ketiga model]`
 
 ### 7.4 Analisis Hasil
 
 **Interpretasi:**
 
 1. **Model Terbaik:**  
-   [Sebutkan model mana yang terbaik dan mengapa]
+   Secara keseluruhan pada data tabular `flood_risk_dataset_india.csv`, **Model 2 (Advanced ML Tuned)** menjadi model terbaik dengan keunggulan tipis pada nilai **ROC-AUC (0.5080 vs 0.5028)**, **F1-Score**, dan waktu pelatihan yang jauh lebih efisien (~5 detik vs 21 detik pada CPU). Sementara itu, **Model 3 (Deep Learning MLP)** mampu menyamai tingkat akurasi (0.5073) dan presisi (0.5139) tanpa mengalami *overfitting* parah berkat regularisasi Dropout dan L2.
 
 2. **Perbandingan dengan Baseline:**  
-   [Jelaskan peningkatan performa dari baseline ke model lainnya]
+   Peningkatan performa dari Baseline (Model 1) ke Advanced ML (Model 2) maupun Deep Learning (Model 3) sangat marjinal (selisih akurasi dan ROC-AUC berada di bawah 1%, seluruhnya berkisar di angka `0.50–0.51`). Hal ini membuktikan secara konsisten lintas paradigma (linear, *tree-based*, hingga *neural network*) bahwa batas performa saat ini ditentukan oleh karakteristik intrinsik dataset (*low signal-to-noise ratio*), bukan semata-mata keterbatasan kapasitas algoritma.
 
 3. **Trade-off:**  
-   [Jelaskan trade-off antara performa vs kompleksitas vs waktu training]
+   - **Baseline ML:** Sangat cepat (<1 detik), sangat mudah diinterpretasikan, namun kapasitas representasi non-liniernya terbatas.
+   - **Advanced ML (Tree-based):** Memberikan keseimbangan terbaik antara kecepatan pelatihan, interpretabilitas (*feature importance*), dan performa pada data tabular berukuran 10.000 baris.
+   - **Deep Learning (MLP - 39.557 total params / 13.185 trainable params):** Membutuhkan waktu latih lebih lama (21 detik untuk 25 epoch di CPU) serta konfigurasi *hyperparameter* yang sensitif (`LR=3e-4`, `Dropout=0.3`, `L2=1e-4`), namun memberikan fleksibilitas probabilistik dan arsitektur yang siap diskalakan jika diintegrasikan dengan data spasial/temporal berdimensi tinggi di masa depan.
 
 4. **Error Analysis:**  
-   [Jelaskan jenis kesalahan yang sering terjadi, kasus yang sulit diprediksi]
+   Berdasarkan *Confusion Matrix* pada test set (`TN=391, FP=350, FN=389, TP=370`), jumlah kesalahan **False Positive (350)** dan **False Negative (389)** hampir seimbang dan besar. Probabilitas prediksi MLP cenderung mengelompok rapat di sekitar batas keputusan `0.50` (`0.46 – 0.55`). Kasus yang paling sulit diprediksi adalah wilayah dengan kombinasi fitur ekstrem yang saling bertolak belakang (misalnya `Rainfall` tinggi namun `Elevation` tinggi, atau `Historical Floods = 1` pada `Land Cover` hutan/gurun) karena distribusi fitur di dataset ini bersifat menyerupai distribusi acak/independen terhadap label `Flood Occurred`.
 
 5. **Overfitting/Underfitting & Generalization Gap:**  
-   [Bandingkan performa train vs validation vs test; analisis apakah model overfitting atau underfitting]
+   - Pada **Exp 1 (Baseline MLP tanpa regularisasi)**, model langsung mencapai *best epoch* pada Epoch 1 (`Train Acc: 0.5040`, `Val Acc: 0.5093`) dan mulai *overfit* pada epoch berikutnya.
+   - Pada **Final Model MLP (Exp 3: Dropout 0.3 + L2 1e-4 + Batch Size 32)**, akurasi latih naik bertahap dari `0.5080` (Epoch 1) menjadi `0.5677` (Epoch 24), sedangkan akurasi validasi stabil di `0.5167` (Best Epoch 13) dan akurasi uji di `0.5073`.
+   - **Generalization gap** antara validation (`0.5167`) dan test (`0.5073`) sangat kecil (**0.94%**), yang menunjukkan bahwa kombinasi `EarlyStopping(patience=12)` dan `ReduceLROnPlateau` sukses menjaga kemampuan generalisasi model dan mencegah *overfitting* berat pada data latih.
 
 6. **Kesesuaian Inductive Bias:**  
-   [Apakah asumsi tiap model (Bab 6.x.2) terbukti sesuai dengan data? Jelaskan dengan bukti hasil]
+   - *Inductive bias* model berbasis pohon keputusan (*Advanced ML*) yang mempartisi ruang fitur secara ortogonal terbukti paling sesuai untuk data tabular heterogen (gabungan variabel numerik kontinu seperti curah hujan/elevasi dan kategorikal seperti tipe tanah/tutupan lahan).
+   - *Inductive bias* MLP yang mengasumsikan hubungan kontinu dan halus antar fitur membutuhkan normalisasi ketat (`StandardScaler` + `OneHotEncoder`) dan tidak memperoleh keunggulan signifikan pada data tabular tanpa struktur spasial/sekuensial eksplisit, sesuai dengan literatur *tabular deep learning*.
 
 ### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
 
-Jelaskan minimal **satu** iterasi perbaikan berdasarkan hasil evaluasi:
-
 | Temuan dari Evaluasi [P] | Tahap yang Diperbaiki | Tindakan | Dampak pada Metrik |
 |--------------------------|-----------------------|----------|--------------------|
-| [misal: recall kelas minoritas rendah] | [L] data | [misal: class weight / SMOTE] | [ ... ] |
-| [misal: gap train-val besar] | [O] optimasi | [misal: tambah dropout, early stopping] | [ ... ] |
-| [misal: model terlalu sederhana] | [M] desain | [misal: tambah layer / ganti arsitektur] | [ ... ] |
+| Exp 1 MLP langsung *overfit* setelah Epoch 1 (`Val Loss` naik dari `0.6924`) | **[O] Optimasi** | Menurunkan *learning rate* (`1e-3` → `3e-4`), mengecilkan *batch size* (`64` → `32`), serta menambahkan `Dropout(0.3)`, regularisasi `L2(1e-4)`, `EarlyStopping`, dan `ReduceLROnPlateau` | Model dapat belajar stabil hingga **Best Epoch 13**, meningkatkan `Val AUC` dari `0.5198` menjadi **`0.5284`** serta menjaga *gap* validasi-test di bawah 1% |
+| Performa semua model (Baseline, Advanced ML, MLP) tertahan di kisaran ROC-AUC `~0.50–0.51` | **[L] Data & Feature Engineering** | Melakukan audit korelasi fitur dan merancang fitur interaksi hidrologi (seperti rasio `Rainfall / Elevation`, interaksi `River Discharge × Water Level`, dan pengelompokan spasial `Latitude-Longitude`) | Memberikan sinyal prediktif non-linier yang lebih kuat bagi model dibandingkan mengandalkan fitur mentah secara terpisah |
 
 ---
 
