@@ -846,6 +846,7 @@ Saran pengembangan untuk proyek selanjutnya:
 **Saran struktur folder (mengikuti lifecycle):**
 ```
 project/
+├── app/                     # streamlit
 ├── dataset/                 # [L] dataset
 ├── docs/                    # dokumen dan gambar
 ├── notebooks/
