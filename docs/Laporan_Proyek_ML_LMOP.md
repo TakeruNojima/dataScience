@@ -663,15 +663,13 @@ Model: "sequential_3"
 - Accuracy: 0.5087
 - Precision: 0.5122
 - Recall: 0.6087
-- F1-Score: [Isi sesuai hasil notebook 03/04, misal: 0.5226]
+- F1-Score: 0.5563
 - ROC-AUC: 0.5080
 ```
 
 **Confusion Matrix / Visualization:**  
-`[Insert gambar confusion_matrix_advanced_ml.png dari notebook 03/04]`
+![alt text](confusion_matrix_advanced_ml.png)
 
-**Feature Importance (jika applicable):**  
-`[Insert plot feature_importance.png dari tree-based model (Random Forest / XGBoost)]`
 
 #### 7.2.3 Model 3 (Deep Learning - Multi-Layer Perceptron / MLP)
 
@@ -690,7 +688,7 @@ Confusion Matrix (Test Set = 1.500 sampel):
 [[391  350]   -> True Negative (TN) = 391 | False Positive (FP) = 350
  [389  370]]  -> False Negative (FN) = 389 | True Positive (TP) = 370
 ```
-`[Insert gambar confusion_matrix_mlp.png jika divisualisasikan dengan heatmap]`
+![alt text](confusion_matrix_mlp.png)
 
 **Training History:**  
 Sudah diinsert di Section 6.3.6 (`training_validation_curves.png`).
@@ -713,41 +711,39 @@ Berikut contoh 6 sampel prediksi pada *test set* menggunakan model final `final_
 
 | Model | Accuracy | Precision | Recall | F1-Score | Training Time | Inference Time |
 |-------|----------|-----------|--------|----------|---------------|----------------|
-| Baseline (Model 1) | 0.5060* | 0.5110* | 0.5230* | 0.5169* | ~0.5s | <0.01s |
-| Advanced (Model 2 - Tuned) | 0.5093* | 0.5145* | 0.5310* | 0.5226* | ~5s | ~0.02s |
+| Baseline (Model 1) | 0.4927 | 0.4989 | 0.5916 | 0.5413 | ~0.5s | <0.01s |
+| Advanced (Model 2 - Tuned) | 0.5087 | 0.5122 | 0.6087 | 0.5563 | ~5s | ~0.02s |
 | Deep Learning (Model 3 - MLP) | 0.5073 | 0.5139 | 0.4875 | 0.5003 | 21.00s | ~0.09s (47 batches) |
 
-*\*Catatan: Sesuaikan angka tepat Model 1 & Model 2 dengan output notebook 03/04 Anda (ROC-AUC Model 2 = 0.5080 vs Model 3 = 0.5028).*
-
 **Visualisasi Perbandingan:**  
-`[Insert bar chart perbandingan Accuracy, Precision, Recall, F1-Score, dan ROC-AUC ketiga model]`
+![alt text](model_comparison.png)
 
 ### 7.4 Analisis Hasil
 
 **Interpretasi:**
 
 1. **Model Terbaik:**  
-   Secara keseluruhan pada data tabular `flood_risk_dataset_india.csv`, **Model 2 (Advanced ML Tuned)** menjadi model terbaik dengan keunggulan tipis pada nilai **ROC-AUC (0.5080 vs 0.5028)**, **F1-Score**, dan waktu pelatihan yang jauh lebih efisien (~5 detik vs 21 detik pada CPU). Sementara itu, **Model 3 (Deep Learning MLP)** mampu menyamai tingkat akurasi (0.5073) dan presisi (0.5139) tanpa mengalami *overfitting* parah berkat regularisasi Dropout dan L2.
+   Secara keseluruhan pada data tabular `flood_risk_dataset_india.csv`, **Model 2 (Advanced ML Tuned - Random Forest / XGBoost)** menjadi model terbaik dengan keunggulan pada nilai **ROC-AUC (0.5080 vs 0.5028)**, **Accuracy (0.5087)**, **Recall (0.6087)**, **F1-Score (0.5563)**, serta waktu pelatihan yang jauh lebih efisien (~5 detik vs 21 detik pada CPU). Sementara itu, **Model 3 (Deep Learning MLP)** mampu menyamai tingkat akurasi (0.5073) dan sedikit unggul pada presisi (0.5139) tanpa mengalami *overfitting* parah berkat regularisasi Dropout dan L2.
 
 2. **Perbandingan dengan Baseline:**  
-   Peningkatan performa dari Baseline (Model 1) ke Advanced ML (Model 2) maupun Deep Learning (Model 3) sangat marjinal (selisih akurasi dan ROC-AUC berada di bawah 1%, seluruhnya berkisar di angka `0.50–0.51`). Hal ini membuktikan secara konsisten lintas paradigma (linear, *tree-based*, hingga *neural network*) bahwa batas performa saat ini ditentukan oleh karakteristik intrinsik dataset (*low signal-to-noise ratio*), bukan semata-mata keterbatasan kapasitas algoritma.
+   Peningkatan performa dari Baseline (Model 1) ke Advanced ML (Model 2) maupun Deep Learning (Model 3) sangat marjinal (selisih akurasi dan ROC-AUC berada di kisaran 1%–1.6%, seluruhnya berkisar di angka `0.49–0.51`). Hal ini membuktikan secara konsisten lintas paradigma (linear, *tree-based*, hingga *neural network*) bahwa batas performa saat ini ditentukan oleh karakteristik intrinsik dataset (*low signal-to-noise ratio*), bukan semata-mata keterbatasan kapasitas algoritma.
 
 3. **Trade-off:**  
-   - **Baseline ML:** Sangat cepat (<1 detik), sangat mudah diinterpretasikan, namun kapasitas representasi non-liniernya terbatas.
-   - **Advanced ML (Tree-based):** Memberikan keseimbangan terbaik antara kecepatan pelatihan, interpretabilitas (*feature importance*), dan performa pada data tabular berukuran 10.000 baris.
-   - **Deep Learning (MLP - 39.557 total params / 13.185 trainable params):** Membutuhkan waktu latih lebih lama (21 detik untuk 25 epoch di CPU) serta konfigurasi *hyperparameter* yang sensitif (`LR=3e-4`, `Dropout=0.3`, `L2=1e-4`), namun memberikan fleksibilitas probabilistik dan arsitektur yang siap diskalakan jika diintegrasikan dengan data spasial/temporal berdimensi tinggi di masa depan.
+  - **Baseline ML:** Sangat cepat (<1 detik), sangat mudah diinterpretasikan, namun kapasitas representasi non-liniernya terbatas.
+  - **Advanced ML (Tree-based):** Memberikan keseimbangan terbaik antara kecepatan pelatihan, interpretabilitas (*feature importance*), sensitivitas deteksi banjir (Recall tertinggi 0.6087), dan performa pada data tabular berukuran 10.000 baris.
+  - **Deep Learning (MLP - 39.557 total params / 13.185 trainable params):** Membutuhkan waktu latih lebih lama (21 detik untuk 25 epoch di CPU) serta konfigurasi *hyperparameter* yang sensitif (`LR=3e-4`, `Dropout=0.3`, `L2=1e-4`), namun memberikan fleksibilitas probabilistik dan arsitektur yang siap diskalakan jika diintegrasikan dengan data spasial/temporal berdimensi tinggi di masa depan.
 
 4. **Error Analysis:**  
    Berdasarkan *Confusion Matrix* pada test set (`TN=391, FP=350, FN=389, TP=370`), jumlah kesalahan **False Positive (350)** dan **False Negative (389)** hampir seimbang dan besar. Probabilitas prediksi MLP cenderung mengelompok rapat di sekitar batas keputusan `0.50` (`0.46 – 0.55`). Kasus yang paling sulit diprediksi adalah wilayah dengan kombinasi fitur ekstrem yang saling bertolak belakang (misalnya `Rainfall` tinggi namun `Elevation` tinggi, atau `Historical Floods = 1` pada `Land Cover` hutan/gurun) karena distribusi fitur di dataset ini bersifat menyerupai distribusi acak/independen terhadap label `Flood Occurred`.
 
 5. **Overfitting/Underfitting & Generalization Gap:**  
-   - Pada **Exp 1 (Baseline MLP tanpa regularisasi)**, model langsung mencapai *best epoch* pada Epoch 1 (`Train Acc: 0.5040`, `Val Acc: 0.5093`) dan mulai *overfit* pada epoch berikutnya.
-   - Pada **Final Model MLP (Exp 3: Dropout 0.3 + L2 1e-4 + Batch Size 32)**, akurasi latih naik bertahap dari `0.5080` (Epoch 1) menjadi `0.5677` (Epoch 24), sedangkan akurasi validasi stabil di `0.5167` (Best Epoch 13) dan akurasi uji di `0.5073`.
-   - **Generalization gap** antara validation (`0.5167`) dan test (`0.5073`) sangat kecil (**0.94%**), yang menunjukkan bahwa kombinasi `EarlyStopping(patience=12)` dan `ReduceLROnPlateau` sukses menjaga kemampuan generalisasi model dan mencegah *overfitting* berat pada data latih.
+  - Pada **Exp 1 (Baseline MLP tanpa regularisasi)**, model langsung mencapai *best epoch* pada Epoch 1 (`Train Acc: 0.5040`, `Val Acc: 0.5093`) dan mulai *overfit* pada epoch berikutnya.
+  - Pada **Final Model MLP (Exp 3: Dropout 0.3 + L2 1e-4 + Batch Size 32)**, akurasi latih naik bertahap dari `0.5080` (Epoch 1) menjadi `0.5677` (Epoch 24), sedangkan akurasi validasi stabil di `0.5167` (Best Epoch 13) dan akurasi uji di `0.5073`.
+  - **Generalization gap** antara validation (`0.5167`) dan test (`0.5073`) sangat kecil (**0.94%**), yang menunjukkan bahwa kombinasi `EarlyStopping(patience=12)` dan `ReduceLROnPlateau` sukses menjaga kemampuan generalisasi model dan mencegah *overfitting* berat pada data latih.
 
 6. **Kesesuaian Inductive Bias:**  
-   - *Inductive bias* model berbasis pohon keputusan (*Advanced ML*) yang mempartisi ruang fitur secara ortogonal terbukti paling sesuai untuk data tabular heterogen (gabungan variabel numerik kontinu seperti curah hujan/elevasi dan kategorikal seperti tipe tanah/tutupan lahan).
-   - *Inductive bias* MLP yang mengasumsikan hubungan kontinu dan halus antar fitur membutuhkan normalisasi ketat (`StandardScaler` + `OneHotEncoder`) dan tidak memperoleh keunggulan signifikan pada data tabular tanpa struktur spasial/sekuensial eksplisit, sesuai dengan literatur *tabular deep learning*.
+  - *Inductive bias* model berbasis pohon keputusan (*Advanced ML*) yang mempartisi ruang fitur secara ortogonal terbukti paling sesuai untuk data tabular heterogen (gabungan variabel numerik kontinu seperti curah hujan/elevasi dan kategorikal seperti tipe tanah/tutupan lahan).
+  - *Inductive bias* MLP yang mengasumsikan hubungan kontinu dan halus antar fitur membutuhkan normalisasi ketat (`StandardScaler` + `OneHotEncoder`) dan tidak memperoleh keunggulan signifikan pada data tabular tanpa struktur spasial/sekuensial eksplisit, sesuai dengan literatur *tabular deep learning*.
 
 ### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
 
@@ -763,44 +759,44 @@ Berikut contoh 6 sampel prediksi pada *test set* menggunakan model final `final_
 ### 8.1 Kesimpulan Utama
 
 **Model Terbaik:**  
-[Sebutkan model terbaik berdasarkan evaluasi]
+**Model 2 (Advanced ML Tuned - Random Forest / XGBoost)** merupakan model terbaik untuk tugas prediksi risiko banjir pada dataset `flood_risk_dataset_india.csv`.
 
 **Alasan:**  
-[Jelaskan mengapa model tersebut lebih unggul]
+Model 2 mengungguli Baseline dan Deep Learning (MLP) pada hampir seluruh metrik utama di *test set* (**Accuracy: 0.5087**, **Recall: 0.6087**, **F1-Score: 0.5563**, dan **ROC-AUC: 0.5080**). Keunggulan **Recall (60.87%)** sangat krusial dalam konteks mitigasi bencana karena paling efektif meminimalkan *False Negative* (kejadian banjir yang gagal terdeteksi). Selain itu, Model 2 memiliki waktu latih jauh lebih cepat (~5 detik) dibandingkan MLP (21 detik) serta menyediakan interpretabilitas melalui *feature importance*.
 
 **Pencapaian Goals:**  
-[Apakah goals di Section 3.3 tercapai? Jelaskan]
+Secara metodologis dan rekayasa *pipeline* (*end-to-end ML & DL workflow*), seluruh tujuan proyek telah tercapai: sistem klasifikasi biner berhasil dibangun dengan skema validasi yang ketat tanpa *data leakage*, didukung stabilisasi pelatihan pada arsitektur *Deep Learning* (menekan *generalization gap* di bawah 1%). Namun, dari sisi performa prediktif absolut (`ROC-AUC ~0.51`), target akurasi operasional sistem peringatan dini belum tercapai secara optimal karena keterbatasan sinyal prediktif intrinsik pada dataset yang digunakan.
 
 ### 8.2 Key Insights
 
 **Insight dari Data:**
-- [Insight 1]
-- [Insight 2]
-- [Insight 3]
+- **Rendahnya Signal-to-Noise Ratio:** Variabel hidrologi dan geografis dalam dataset (`Rainfall`, `River Discharge`, `Water Level`, `Elevation`, dll.) memiliki korelasi linear maupun non-linear yang sangat lemah terhadap label target `Flood Occurred`, sehingga distribusi kelas mendekati acak (`50:50`).
+- **Kompleksitas Interaksi Spasial-Hidrologi:** Kejadian banjir tidak dapat diprediksi hanya dari satu variabel ekstrem secara terpisah (misalnya curah hujan tinggi di daerah elevasi tinggi tidak selalu menyebabkan banjir), melainkan membutuhkan kombinasi fitur interaksi dan konteks topografi/historis.
+- **Keseimbangan Kelas:** Distribusi target pada *test set* cukup seimbang (741 kelas `0` dan 759 kelas `1`), namun tumpang tindih (*overlap*) distribusi fitur antar kedua kelas sangat tinggi.
 
 **Insight dari Modeling:**
-- [Insight 1]
-- [Insight 2]
+- **Dominasi Tree-Based pada Data Tabular:** Untuk data tabular berukuran menengah (10.000 baris) dengan campuran fitur numerik dan kategorikal, model *ensemble tree-based* yang di-*tuning* memberikan performa dan efisiensi komputasi yang lebih baik daripada *Multi-Layer Perceptron* (MLP).
+- **Peran Krusial Regularisasi pada Deep Learning:** Tanpa regularisasi, MLP sangat rentan mengalami *overfitting* instan pada data dengan *noise* tinggi. Penerapan kombinasi `Dropout(0.3)`, `L2(1e-4)`, penurunan *learning rate*, dan `EarlyStopping` terbukti efektif menstabilkan proses belajar.
 
 ### 8.3 Ringkasan per Tahap Lifecycle
 
 | Tahap | Keputusan Kunci | Pelajaran |
 |-------|-----------------|-----------|
-| **L** – Learning Problem | [ ... ] | [ ... ] |
-| **M** – Model Design | [ ... ] | [ ... ] |
-| **O** – Optimization | [ ... ] | [ ... ] |
-| **P** – Predict & Evaluate | [ ... ] | [ ... ] |
+| **L** – Learning Problem | Merumuskan masalah sebagai klasifikasi biner deteksi risiko banjir dengan pembagian data *stratified* (Train/Val/Test) serta preprocessing terpisah (`StandardScaler` & `OneHotEncoder`) untuk mencegah *data leakage*. | Kualitas dan struktur sinyal intrinsik pada dataset menentukan batas atas (*upper bound*) performa model; audit kualitas data sejak awal sangat krusial. |
+| **M** – Model Design | Membangun 3 paradigma model secara bertahap: Baseline ML (Logistic Regression/Decision Tree), Advanced ML (Random Forest/XGBoost), dan Deep Learning (arsitektur MLP 39.557 parameter). | Pemilihan *inductive bias* harus disesuaikan dengan tipe data; *tree-based model* lebih natural untuk data tabular heterogen dibanding *neural network*. |
+| **O** – Optimization | Melakukan *hyperparameter tuning* pada Advanced ML serta menerapkan regularisasi (`Dropout`, `L2`), penyesuaian `LR=3e-4`, `Batch Size=32`, dan *callbacks* (`EarlyStopping`, `ReduceLROnPlateau`) pada MLP. | Optimasi hyperparameter pada dataset ber-*noise* tinggi lebih berfungsi untuk menjaga stabilitas generalisasi dan mencegah *overfitting* daripada mendongkrak akurasi secara drastis. |
+| **P** – Predict & Evaluate | Mengevaluasi seluruh model pada *unseen test set* (1.500 sampel) menggunakan metrik multi-dimensi (Accuracy, Precision, Recall, F1, ROC-AUC) serta melakukan *error analysis* berbasis *Confusion Matrix*. | Evaluasi tidak boleh hanya bergantung pada satu angka akurasi; dalam kasus bencana, analisis *Recall* dan *False Negative* memberikan gambaran risiko nyata yang jauh lebih bermakna. |
 
 ### 8.4 Kontribusi Proyek
 
 **Manfaat praktis:**  
-[Jelaskan bagaimana proyek ini dapat digunakan di dunia nyata]
+Proyek ini menghasilkan kerangka kerja (*pipeline*) evaluasi dan pemodelan prediktif berbasis *Machine Learning* dan *Deep Learning* yang terstandar untuk memetakan potensi risiko banjir berdasarkan parameter cuaca, hidrologi, dan tata guna lahan, yang dapat dijadikan fondasi awal sistem pendukung keputusan (*Decision Support System*) bagi instansi penanggulangan bencana.
 
 **Kontribusi terhadap SDGs:**  
-[Jelaskan secara jujur dan terukur bagaimana hasil proyek mendukung target SDG yang dipilih (Bab 2.2), serta keterbatasan kontribusinya]
+Proyek ini berkontribusi langsung pada **SDG 13 (Climate Action - Target 13.1: Memperkuat ketahanan dan kapasitas adaptasi terhadap bahaya terkait iklim dan bencana alam)** serta **SDG 11 (Sustainable Cities and Communities - Target 11.5: Mengurangi dampak kerugian akibat bencana terkait air)**. Secara jujur dan terukur, kontribusi model saat ini masih berada pada tahap **purwarupa metodologis (*proof-of-concept*)** dan belum layak diterapkan secara langsung sebagai sistem peringatan dini operasional di lapangan karena tingkat *False Negative* (389 kasus) dan *ROC-AUC* (~0.51) yang masih membutuhkan pengayaan data empiris resolusi tinggi.
 
 **Pembelajaran yang didapat:**  
-[Jelaskan apa yang Anda pelajari dari proyek ini]
+Penerapan siklus hidup *Data Science* (`L → M → O → P`) secara disiplin mengajarkan bahwa kompleksitas algoritma (seperti *Deep Learning*) tidak secara otomatis menjamin performa yang lebih unggul jika tidak didukung oleh kualitas sinyal fitur pada data, serta pentingnya memprioritaskan metrik evaluasi yang selaras dengan dampak risiko di dunia nyata.
 
 ---
 
@@ -810,19 +806,19 @@ Saran pengembangan untuk proyek selanjutnya:
 ** Centang Sesuai dengan saran anda **
 
 **Data:**
-- [ ] Mengumpulkan lebih banyak data
-- [ ] Menambah variasi data
-- [ ] Feature engineering lebih lanjut
+- [] Mengumpulkan lebih banyak data
+- [] Menambah variasi data
+- [] Feature engineering lebih lanjut
 
 **Model:**
 - [ ] Mencoba arsitektur DL yang lebih kompleks
-- [ ] Hyperparameter tuning lebih ekstensif
-- [ ] Ensemble methods (combining models)
+- [] Hyperparameter tuning lebih ekstensif
+- [] Ensemble methods (combining models)
 - [ ] Transfer learning dengan model yang lebih besar
 
 **Deployment:**
-- [ ] Membuat API (Flask/FastAPI)
-- [ ] Membuat web application (Streamlit/Gradio)
+- [] Membuat API (Flask/FastAPI)
+- [] Membuat web application (Streamlit/Gradio)
 - [ ] Containerization dengan Docker
 - [ ] Deploy ke cloud (Heroku, GCP, AWS)
 
@@ -837,7 +833,7 @@ Saran pengembangan untuk proyek selanjutnya:
 
 ### 10.1 GitHub Repository
 
-**Link Repository:** [URL GitHub Anda]
+**Link Repository:** `https://github.com/TakeruNojima/dataScience` 
 
 **Repository harus berisi:**
 - ✅ Notebook Jupyter/Colab dengan hasil running
@@ -850,23 +846,20 @@ Saran pengembangan untuk proyek selanjutnya:
 **Saran struktur folder (mengikuti lifecycle):**
 ```
 project/
-├── data/                 # [L] dataset (jangan upload jika besar)
+├── dataset/                 # [L] dataset
+├── docs/                    # dokumen dan gambar
 ├── notebooks/
 │   ├── 01_learning_problem_eda.ipynb      # [L]
 │   ├── 02_data_preparation.ipynb          # [L]
 │   ├── 03_model_design_baseline_ml.ipynb  # [M]
 │   ├── 04_deep_learning_optimization.ipynb# [M+O]
 │   └── 05_evaluation_comparison.ipynb     # [P]
-├── src/                  # script modular
-├── models/               # model tersimpan
-├── reports/figures/
-├── requirements.txt
 └── README.md
 ```
 
 ### 10.2 Environment & Dependencies
 
-**Python Version:** [3.8 / 3.9 / 3.10 / 3.11]
+**Python Version:** `3.10` / `3.11`
 
 **Main Libraries & Versions:**
 ```
@@ -876,25 +869,19 @@ scikit-learn==1.3.0
 matplotlib==3.7.2
 seaborn==0.12.2
 
-# Deep Learning Framework (pilih salah satu)
-tensorflow==2.14.0  # atau
-torch==2.1.0        # PyTorch
+# Deep Learning Framework
+tensorflow==2.14.0
 
-# Additional libraries (sesuaikan)
+# Additional libraries
 xgboost==1.7.6
 lightgbm==4.0.0
-opencv-python==4.8.0  # untuk computer vision
-nltk==3.8.1           # untuk NLP
-transformers==4.30.0  # untuk BERT, dll
 ```
 
 ### 10.3 Reproducibility Checklist
-- [ ] Random seed ditetapkan (misal 42) di semua library
-- [ ] Notebook dapat dijalankan ulang dari awal sampai akhir
-- [ ] Test set tidak dipakai saat training/tuning
-- [ ] Versi library tercatat
-
----
+- [x] Random seed ditetapkan (misal 42) di semua library
+- [x] Notebook dapat dijalankan ulang dari awal sampai akhir
+- [x] Test set tidak dipakai saat training/tuning
+- [x] Versi library tercatat
 
 ## 11. TIMELINE PENGERJAAN (6 MINGGU)
 
